@@ -407,12 +407,12 @@ swift run NinebotDashPreview --target 192.168.1.1 --fps 30 --theme motosport
 
 ## 支持与请喝咖啡
 
-如果 **NinebotDash** 让你的爱车仪表更炫酷、日常骑行更顺心，欢迎在页面右上角点亮一颗 ⭐ **Star** 支持项目的持续维护与新主题研发，也欢迎分享给更多车友！
+如果 **TupoozDash** 让你的突破者车机投屏更顺手，欢迎在页面右上角点亮一颗 ⭐ **Star** 支持后续维护，也欢迎分享给更多车友！
 
-如果你想请作者喝杯冰美式提提神 ☕，可以使用支付宝扫码赞赏（完全自愿，感谢每一份鼓励与支持）：
+如果这个衍生版对你有帮助，可以自愿使用微信扫码赞赏支持后续维护（完全自愿，感谢每一份鼓励与支持）：
 
 <div align="center">
-  <img src="assets/buy-me-a-coffee.jpg" alt="请作者 @Fancy 喝杯咖啡（支付宝赞赏码）" width="260" />
+  <img src="assets/sponsor-wechat-qr.jpg" alt="TupoozDash 微信赞赏码" width="280" />
 </div>
 
 ---
@@ -422,11 +422,11 @@ swift run NinebotDashPreview --target 192.168.1.1 --fps 30 --theme motosport
 感谢每一位点亮 ⭐ **Star** 的车友与开发者！
 
 <div align="center">
-  <a href="https://star-history.com/#zyfzsi/NinebotDash&Date">
+  <a href="https://star-history.com/#akwlcm/TupoozDash&Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zyfzsi/NinebotDash&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=zyfzsi/NinebotDash&type=Date" />
-      <img alt="NinebotDash Star History Chart" src="https://api.star-history.com/svg?repos=zyfzsi/NinebotDash&type=Date" width="720" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=akwlcm/TupoozDash&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=akwlcm/TupoozDash&type=Date" />
+      <img alt="TupoozDash Star History Chart" src="https://api.star-history.com/svg?repos=akwlcm/TupoozDash&type=Date" width="720" />
     </picture>
   </a>
 </div>
