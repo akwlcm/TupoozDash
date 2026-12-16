@@ -409,10 +409,22 @@ swift run NinebotDashPreview --target 192.168.1.1 --fps 30 --theme motosport
 
 如果 **TupoozDash** 让你的突破者车机投屏更顺手，欢迎在页面右上角点亮一颗 ⭐ **Star** 支持后续维护，也欢迎分享给更多车友！
 
-如果这个衍生版对你有帮助，可以自愿使用微信扫码赞赏支持后续维护（完全自愿，感谢每一份鼓励与支持）：
+### 支持原作者 Fancy（NinebotDash 原版）
+
+如果喜欢原版 **NinebotDash**，欢迎通过原仓库的赞赏码支持原作者 Fancy：
 
 <div align="center">
-  <img src="assets/sponsor-wechat-qr.jpg" alt="TupoozDash 微信赞赏码" width="280" />
+  <img src="assets/buy-me-a-coffee.jpg" alt="NinebotDash 原作者 Fancy 支付宝赞赏码" width="260" />
+</div>
+
+原版项目地址：https://github.com/zyfzsi/NinebotDash
+
+### 支持本衍生版二次开发
+
+**TupoozDash** 是由 **akwlcm** 基于 NinebotDash 二次开发的非官方衍生版本。如果这个衍生版对你有帮助，可以自愿使用微信扫码赞赏支持二次开发维护（完全自愿，感谢支持）：
+
+<div align="center">
+  <img src="assets/sponsor-wechat-qr.jpg" alt="TupoozDash 二次开发作者微信赞赏码" width="280" />
 </div>
 
 ---
