@@ -1,0 +1,39 @@
+name: Publish Registry Index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'repos/**'
+      - 'scripts/**'
+      - 'themes/**'
+  schedule:
+    # Refresh pinned commit SHAs & SHA-256 digests every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build dist/index.v1.json and preview thumbnails
+        run: python3 scripts/build_registry.py --dist-dir dist
+      - name: Publish dist/ to registry-dist branch
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          cp -R dist "$WORK/dist"
+          cd "$WORK"
+          git init -b registry-dist
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist
+          git commit -m "chore(registry): update dist/index.v1.json"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" registry-dist:registry-dist

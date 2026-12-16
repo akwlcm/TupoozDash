@@ -1,0 +1,224 @@
+name: Build & Publish iOS IPA + Android APK
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "发布标签（如 v1.4.2；留空则仅运行构建与测试，不创建 GitHub Release）"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      build: ${{ steps.package.outputs.build }}
+      ipa_name: ${{ steps.package.outputs.ipa_name }}
+      release_tag: ${{ steps.package.outputs.release_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Cross-Platform Theme & What's New Sync, Self-Test & XCTest
+        run: |
+          python3 Tools/sync_themes.py --check
+          python3 Tools/sync_whats_new.py --check
+          swift run NinebotDashPreview --self-test
+          swift test
+
+      - name: Build Unsigned iOS App (Release / arm64)
+        run: |
+          set -o pipefail
+          if ! xcodebuild \
+            -project NinebotDash.xcodeproj \
+            -scheme NinebotDash \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee xcodebuild.log; then
+            grep -E "error:|BUILD FAILED" xcodebuild.log | head -n 30 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+
+      - name: Package Unsigned IPA & SHA-256
+        id: package
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" iOSApp/Info.plist)
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" iOSApp/Info.plist)
+          IPA_NAME="NinebotDash-${VERSION}-build${BUILD}-unsigned.ipa"
+          mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/NinebotDash.app Payload/
+          for legal in LICENSE NOTICE; do
+            if [[ ! -s "Payload/NinebotDash.app/${legal}" ]]; then
+              echo "::error::Missing bundled ${legal} inside NinebotDash.app"
+              exit 1
+            fi
+          done
+          zip -qry "dist/${IPA_NAME}" Payload
+          cp "dist/${IPA_NAME}" dist/NinebotDash-unsigned.ipa
+          shasum -a 256 "dist/${IPA_NAME}" > "dist/${IPA_NAME}.sha256"
+          ls -lh dist/
+          cat "dist/${IPA_NAME}.sha256"
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF#refs/tags/}"
+          elif [[ -n "${{ inputs.release_tag }}" ]]; then
+            RELEASE_TAG="${{ inputs.release_tag }}"
+          else
+            RELEASE_TAG=""
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "ipa_name=${IPA_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NinebotDash-unsigned-ipa
+          path: |
+            dist/NinebotDash-*-unsigned.ipa
+            dist/NinebotDash-*-unsigned.ipa.sha256
+
+  build-apk:
+    runs-on: ubuntu-latest
+    outputs:
+      apk_name: ${{ steps.package_apk.outputs.apk_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify Cross-Platform Theme & What's New Sync
+        run: |
+          python3 Tools/sync_themes.py --check
+          python3 Tools/sync_whats_new.py --check
+
+      - name: Configure Android Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          IS_RELEASE_RUN: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+        run: |
+          if [[ -n "${ANDROID_KEYSTORE_BASE64}" ]]; then
+            mkdir -p AndroidApp/keystore
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > AndroidApp/keystore/ninebotdash-release.jks
+            printf 'storeFile=keystore/ninebotdash-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "${ANDROID_KEYSTORE_PASSWORD}" "${ANDROID_KEY_ALIAS}" "${ANDROID_KEY_PASSWORD}" > AndroidApp/keystore.properties
+          elif [[ "${GITHUB_REPOSITORY}" == "zyfzsi/NinebotDash" && "${IS_RELEASE_RUN}" == "true" ]]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 secret for official release! Configure Android signing secrets so existing users can upgrade seamlessly."
+            exit 1
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret set; building APK with fallback debug signing for CI verification."
+          fi
+
+      - name: Run Android Unit Tests & Build Release APK
+        run: |
+          cd AndroidApp
+          chmod +x gradlew
+          ./gradlew :core:test :app:testDebugUnitTest :app:assembleRelease --no-daemon
+
+      - name: Package Android APK & SHA-256
+        id: package_apk
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' AndroidApp/app/build.gradle.kts | head -n 1)
+          BUILD=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' AndroidApp/app/build.gradle.kts | head -n 1)
+          APK_NAME="NinebotDash-Android-${VERSION}-build${BUILD}-release.apk"
+          mkdir -p dist-apk
+          cp AndroidApp/app/build/outputs/apk/release/app-release.apk "dist-apk/${APK_NAME}"
+          python3 - "dist-apk/${APK_NAME}" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as zf:
+              names = set(zf.namelist())
+              for required in ("assets/LICENSE", "assets/NOTICE"):
+                  if required not in names or zf.getinfo(required).file_size == 0:
+                      raise SystemExit(f"::error::Missing bundled {required} inside {apk}")
+          PY
+          (cd dist-apk && sha256sum "${APK_NAME}" > "${APK_NAME}.sha256")
+          ls -lh dist-apk/
+          cat "dist-apk/${APK_NAME}.sha256"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NinebotDash-android-apk
+          path: |
+            dist-apk/NinebotDash-Android-*-release.apk
+            dist-apk/NinebotDash-Android-*-release.apk.sha256
+
+  publish-release:
+    needs: [build-ipa, build-apk]
+    if: github.repository == 'zyfzsi/NinebotDash' && needs.build-ipa.outputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download iOS & Android Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Release IPA & APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.build-ipa.outputs.release_tag }}
+          BUILD: ${{ needs.build-ipa.outputs.build }}
+          IPA_NAME: ${{ needs.build-ipa.outputs.ipa_name }}
+          APK_NAME: ${{ needs.build-apk.outputs.apk_name }}
+        run: |
+          ls -lh release-assets/
+          NOTES_FILE="RELEASE_NOTES.md"
+          if [[ ! -f "${NOTES_FILE}" ]]; then
+            printf '## NinebotDash %s (Build %s)\n\n适用于九号全彩 TFT 仪表的自定义运动仪表投屏工具（iOS 16.0+ 未签名 IPA & Android 8.0+ APK）。\n' "${RELEASE_TAG}" "${BUILD}" > "${NOTES_FILE}"
+          fi
+
+          ASSETS=(
+            "release-assets/${IPA_NAME}"
+            "release-assets/${IPA_NAME}.sha256"
+            "release-assets/${APK_NAME}"
+            "release-assets/${APK_NAME}.sha256"
+          )
+
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${RELEASE_TAG} already exists on ${GITHUB_REPOSITORY}, updating assets & notes..."
+            gh release upload "${RELEASE_TAG}" "${ASSETS[@]}" --repo "${GITHUB_REPOSITORY}" --clobber
+            gh release edit "${RELEASE_TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "NinebotDash ${RELEASE_TAG} (Build ${BUILD})" \
+              --notes-file "${NOTES_FILE}"
+          else
+            echo "Creating Release ${RELEASE_TAG} on ${GITHUB_REPOSITORY}..."
+            gh release create "${RELEASE_TAG}" "${ASSETS[@]}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "NinebotDash ${RELEASE_TAG} (Build ${BUILD})" \
+              --notes-file "${NOTES_FILE}"
+          fi

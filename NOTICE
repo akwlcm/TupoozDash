@@ -1,0 +1,57 @@
+# NinebotDash — Copyright Notice & GPL-3.0 Section 7 Additional Terms
+
+Copyright (c) 2026 Fancy (zyfzsi) <https://github.com/zyfzsi/NinebotDash>
+
+This program is free software licensed under the **GNU General Public License v3.0 (GPL-3.0-only)**; see the [LICENSE](LICENSE) file for the complete verbatim license text.
+
+In accordance with **Section 7 of the GNU General Public License v3.0**, the following additional terms apply to this software (effective from this revision onward). These terms strictly fall within GPL-3.0 Sections 7(b), 7(c), 7(d), and 7(e) and do not impose any "further restrictions" under GPL-3.0 Sections 7 or 10.
+
+---
+
+## English
+
+### 1. Preservation of Legal Notices and Author Attributions (GPL-3.0 §7(b))
+All verbatim copies, forks, adaptations, and derivative works must preserve:
+- Existing copyright notices and `SPDX-License-Identifier` headers in source files;
+- The verbatim [LICENSE](LICENSE) file and this `NOTICE` file;
+- Author attributions to **Fancy (`zyfzsi`)** and the original repository URL (`https://github.com/zyfzsi/NinebotDash`), as well as the `author` and `authorUrl` attributions of any community-contributed themes.
+
+### 2. Prohibition of Misrepresentation of Origin & Clear Distinction of Modified Versions (GPL-3.0 §7(c))
+You must not misrepresent the origin of this software, nor present modified versions, repackaged binaries, or derivative works as official releases of NinebotDash or as affiliated with or endorsed by the original author.
+
+Any modified version or derivative work distributed in source or compiled form (including iOS `.ipa`, Android `.apk`, or other builds) must be clearly and reasonably distinguished from official NinebotDash releases by:
+1. Using a clearly distinct application display name and distribution/repository name that avoids confusing users with official `NinebotDash` builds;
+2. Replacing the official application icons and project branding artwork (`assets/app-icon.png`, `iOSApp/Assets.xcassets/AppIcon.appiconset`, and Android launcher icons) with distinct artwork;
+3. Changing the application bundle/package identifier (`com.zyfzsi.ninebotdash`, as well as any legacy `com.ninebotdash.*` identifiers) so modified builds do not collide with, overwrite, or impersonate official releases;
+4. Prominently stating in modified source files and release/distribution descriptions that the work has been modified, together with the relevant modification date (as required by GPL-3.0 §5(a)), and clearly labeling it as an unofficial derivative.
+
+### 3. Limitation on Publicity Use of Author Names (GPL-3.0 §7(d))
+Neither the names of the author (`Fancy`, `zyfzsi`) nor the names of contributors may be used for publicity, promotion, or endorsement of derivative products, builds, or services without prior written permission.
+
+### 4. Declination of Trademark and Brand Rights (GPL-3.0 §7(e))
+Nothing in the GPL-3.0 license grants any trademark, trade name, or service mark rights to the project name `NinebotDash`, the `FluxCluster` engine branding, the official app icons/visual identity, or author identities (`@Fancy`, `zyfzsi`), except as strictly necessary for factual attribution under GPL-3.0.
+
+### 5. Third-Party Trademarks & Non-Affiliation
+`Ninebot`, `Segway`, `九号`, `ZEEHO`, `极核`, `Amap / 高德地图`, `FarDriver / 远驱`, and all other vehicle, BMS, controller, or map service names referenced in this project are trademarks or registered trademarks of their respective owners and are used solely to describe interoperability. NinebotDash is an independent third-party open-source project and is not affiliated with, sponsored by, authorized by, or endorsed by any vehicle or hardware manufacturer.
+
+### 6. Fan-Made Game Tribute Theme & GPL-3.0 Asset Scope (`Firefly · SAM`)
+The built-in `Firefly · SAM` (`firefly` / `流萤 · 萨姆`) theme is a non-commercial, fan-made derivative tribute inspired by *Honkai: Star Rail* (`《崩坏：星穹铁道》`). All character designs, names (`Firefly`, `SAM`, `流萤`, `萨姆`), game titles, logos, and related intellectual property and trademarks belong to **miHoYo / HoYoverse (Shanghai miHoYo Yingtie Technology Co., Ltd. / COGNOSPHERE PTE. LTD.)**. NinebotDash is not affiliated with, sponsored by, authorized by, or endorsed by miHoYo / HoYoverse.
+
+The **GPL-3.0-only** license of this repository applies solely to NinebotDash's original source code (including the skeletal rigging math, particle systems, and HUD rendering code in `FireflyTheme.swift` / `FireflyTheme.kt`), and **does not cover or grant any copyright or trademark license** to third-party game IP or the sprite assets under `Sources/NinebotDashCore/Resources/Firefly/` and `AndroidApp/app/src/main/assets/themes/firefly/`. Any commercial use of that theme or its sprite assets is strictly prohibited; downstream forks or redistributions intended for commercial use must remove the `firefly` theme and its associated sprite assets.
+
+---
+
+## 中文说明（GPL-3.0 第 7 条附加条款与品牌保护声明）
+
+本项目源代码依据 **[GNU General Public License v3.0 (GPL-3.0-only)](LICENSE)** 开源。依据 **GPL-3.0 第 7 条（Section 7）**，以下附加条款自本版本及后续版本起生效；所有条款均严格属于 GPL-3.0 第 7(b)、7(c)、7(d)、7(e) 条允许的范围，不构成 GPL-3.0 第 7/10 条所禁止的“额外限制”。
+
+1. **保留版权与署名声明（GPL-3.0 §7(b)）**：任何复制、Fork、改编或衍生分发均须完整保留源文件内的版权声明与 `SPDX-License-Identifier` 头、[LICENSE](LICENSE) 与本 `NOTICE` 文件、原作者 **Fancy（`zyfzsi`）** 及原仓库地址（`https://github.com/zyfzsi/NinebotDash`），以及所有社区主题创作者的 `author` / `authorUrl` 署名。
+2. **禁止来源混淆与修改版显著区分（GPL-3.0 §7(c)）**：严禁歪曲本项目来源，或将修改版、二次打包安装包、衍生项目冒充为 NinebotDash 官方发布版本。对外分发任何修改版或衍生构建（含源码仓库及编译后的 iOS IPA / Android APK）时，须以合理且醒目的方式与官方原版加以区分：
+   - 更换不会与官方 `NinebotDash` 混淆的应用显示名与分发/仓库名称；
+   - 替换官方 App 图标与项目视觉标识（含 `assets/app-icon.png`、iOS `AppIcon.appiconset` 及 Android 启动图标）；
+   - 更换应用包名 / Bundle ID（不得沿用 `com.zyfzsi.ninebotdash` 或历史 `com.ninebotdash.*` 标识），避免覆盖或冒充官方安装包；
+   - 依据 GPL-3.0 第 5(a) 条，在已修改的源文件及发布页醒目标注“已修改”字样与相应修改日期，并明确标示为非官方衍生版本。
+3. **禁止借用作者名义背书宣传（GPL-3.0 §7(d)）**：未经事先书面许可，不得使用原作者（`Fancy`、`zyfzsi`）或贡献者名义对衍生版本、服务或渠道进行宣传或背书。
+4. **不授予项目标识与品牌使用权（GPL-3.0 §7(e)）**：除履行 GPL-3.0 事实性来源署名义务所必需外，本协议不授予任何使用 `NinebotDash` 项目名、`FluxCluster` 引擎标识、官方图标或作者身份标识的商标/商号权利。
+5. **第三方商标与非官方声明**：文中因互操作兼容性提及的 `Ninebot`、`Segway`、`九号`、`ZEEHO`、`极核`、`高德地图`、`远驱（FarDriver）` 等品牌与名称均为各自权利人的商标。本项目为独立第三方开源项目，与上述任何车企、硬件厂商或地图服务商无隶属、授权或合作关系。
+6. **同人二创主题与 GPL-3.0 素材授权边界（`流萤 · 萨姆`）**：内置「流萤 · 萨姆（`firefly`）」主题属于基于《崩坏：星穹铁道》（*Honkai: Star Rail*）的非商业粉丝同人致敬二创；相关角色形象、名称（「流萤」「萨姆」）、游戏名称与官方标识之著作权及商标权均归 **上海米哈游影铁科技有限公司（miHoYo / HoYoverse）** 所有，本项目与米哈游官方无任何隶属、合作、授权或背书关系。本仓库的 `GPL-3.0-only` 开源许可仅适用于项目原创源代码（含骨骼动画算法、粒子特效与矢量仪表渲染代码），**不包含且不转授** `Sources/NinebotDashCore/Resources/Firefly/` 及 `AndroidApp/app/src/main/assets/themes/firefly/` 下相关角色与游戏标识美术素材的任何版权或商标许可；严禁将该主题及相关美术素材用于任何商业用途，任何用于商业目的的下游衍生或分发须自行移除该主题及对应素材。

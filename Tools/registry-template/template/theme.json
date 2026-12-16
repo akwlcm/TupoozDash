@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "neon_pulse",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.8",
+  "name": "霓虹脉冲",
+  "shortTag": "NEON",
+  "subtitle": "响应式赛博霓虹热加载示例主题",
+  "description": "官方热加载主题仓库模板：支持全尺寸响应式布局、实时功率条、胎压状态与高德导航热插拔卡片。",
+  "author": "NinebotDash Community",
+  "authorUrl": "https://github.com/zyfzsi/NinebotDash",
+  "license": "GPL-3.0-only",
+  "appearance": "dark",
+  "brands": ["all"],
+  "screens": ["all"],
+  "tags": ["scifi", "navigation"],
+  "entryFile": "NeonPulseTheme.swift",
+  "entry": "drawNeonPulseTheme",
+  "assets": [],
+  "capabilities": {
+    "reactive": true,
+    "navigation": true,
+    "mapBackdrop": true,
+    "continuousDynamic": false,
+    "fullScreenMap": false,
+    "requiresNinebotBLE": false,
+    "usesGear": false,
+    "nitroOpaqueTakeover": false,
+    "customWallpaper": false
+  },
+  "mirrors": []
+}

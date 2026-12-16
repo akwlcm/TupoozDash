@@ -1,0 +1,28 @@
+.build/
+.swiftpm/
+build/
+DerivedData/
+Payload/
+dist/
+*.ipa
+.DS_Store
+NinebotDash.xcodeproj/xcuserdata/
+NinebotDash.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Android / Gradle
+AndroidApp/.gradle/
+AndroidApp/.kotlin/
+AndroidApp/**/.cxx/
+AndroidApp/local.properties
+AndroidApp/keystore.properties
+AndroidApp/keystore/
+AndroidApp/**/build/
+AndroidApp/.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Local AI / Agent guidelines
+AGENTS.md
+Tools/__pycache__/
