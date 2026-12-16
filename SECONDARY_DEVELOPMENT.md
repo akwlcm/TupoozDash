@@ -17,19 +17,20 @@
 1. 新增突破者（Tupooz）M12 Pro 车机投屏支持：
    - 新增 `TupoozProtocol.kt`（协议常量与线格式）
    - 新增 `AndroidTupoozStreamer.kt`（TCP 4334 推流）
-   - 在仪表模型中加入突破者 M12 Pro（1440×720）
-2. 新增车机 Wi-Fi 热点直连：
-   - 新增 `TupoozWifiConnector.kt`，支持 `CARLINK-*` 隐藏 5 GHz WPA2 SoftAP
-   - 新增首页「一键连接车机热点并投屏」与热点设置（SSID、密码、隐藏网络、频段）
-   - 支持已连接网段检测：手机已连上 `192.168.10.x` 时可直接开始投屏
-3. 新增扫码配置 Wi-Fi：
+   - 在仪表模型与画布中加入突破者 M12 Pro（1024×512）
+   - 对齐官方 H.264 参数：1024×512、High profile、level 3.1，按车机 `(2,1)` 能力上报及 150ms 超时复送 SPS/PPS config（最多两次）
+2. 新增车机 Wi-Fi Direct（P2P）直连：
+   - 新增 `TupoozP2pConnector.kt`，通过 `WifiP2pManager` 发现并连接车机 P2P 设备，读取 `groupOwnerAddress` 后连接 4334 端口
+   - 支持按已保存的 P2P 设备自动重连，首次可从设备列表手动选择（含「显示全部」开关）
+   - 车机为 Group Owner，手机作为客户端；组网后等待 `p2p*` 网卡 IPv4 就绪再推流
+   - 保留 `TupoozWifiConnector.kt` 作为 `CARLINK-*` 隐藏 5 GHz WPA2 SoftAP 的备用连接能力
+3. 新增扫码配置：
    - 新增 `TupoozQrParser.kt`，支持标准 Wi-Fi 二维码、JSON、URL/键值及纯 SSID
    - 集成 `zxing-android-embedded` 扫码入口
 4. 新增「靠近车辆自动投屏」：
-   - 通过系统 `WifiNetworkSuggestion` 注册车机热点，靠近时自动连接
-   - 运行时检测到已连上热点且 `192.168.10.x` 网段就绪后自动开始投屏
-   - 提供开关；手动停止/断开后不会反复重连，需重新点「一键连接」或重开开关
-5. 其他：适配相关 Gradle 依赖、Android 权限与资源。
+   - 开启后自动按已保存的车机 P2P 设备发起 Wi-Fi Direct 重连，组网成功后自动开始投屏
+   - 提供开关；手动停止/断开后不会反复重连，需重新点连接或重开开关
+5. 其他：适配相关 Gradle 依赖、Android 权限、P2P 扫描界面与资源。
 
 ## 版权与许可
 

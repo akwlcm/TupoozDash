@@ -148,6 +148,10 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.zyfzsi.ninebotdash.stream.LinkMode
 import com.zyfzsi.ninebotdash.stream.NinebotP2pManager
+import com.zyfzsi.ninebotdash.stream.P2pPeerItem
+import com.zyfzsi.ninebotdash.stream.P2pState
+import com.zyfzsi.ninebotdash.stream.TupoozP2pConnector
+import com.zyfzsi.ninebotdash.stream.TupoozP2pPeer
 import com.zyfzsi.ninebotdash.stream.TupoozQrParser
 import com.zyfzsi.ninebotdash.stream.TupoozWifiConnector
 import java.util.Locale
@@ -219,6 +223,7 @@ fun MainScreen(
     var wallpaperEditorAllowSwitch by remember { mutableStateOf(false) }
     var showP2pScanner by remember { mutableStateOf(false) }
     var showTupoozHotspotDialog by remember { mutableStateOf(false) }
+    var showTupoozP2pScanner by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
     var confirmResetTrip by remember { mutableStateOf(false) }
     val isZeeho = state.dashboardModel.brand == DashboardBrand.ZEEHO
@@ -379,12 +384,15 @@ fun MainScreen(
                 onDisconnectP2p = { runtime.disconnectP2pGroup() },
                 onTrustCurrentP2p = { runtime.trustCurrentP2pGroup() },
                 onConnectTupoozHotspot = {
-                    if (!TupoozWifiConnector.hasPermissions(context)) {
+                    if (!TupoozP2pConnector.hasPermissions(context)) {
                         onRequestP2pPermissions()
-                    } else {
+                    } else if (runtime.hasSavedTupoozP2pPeer()) {
                         runtime.connectTupoozHotspot()
+                    } else {
+                        showTupoozP2pScanner = true
                     }
                 },
+                onOpenTupoozP2pScanner = { showTupoozP2pScanner = true },
                 onDisconnectTupoozHotspot = { runtime.disconnectTupoozHotspot() },
                 onEditTupoozHotspot = { showTupoozHotspotDialog = true },
                 onScanTupoozQr = launchQrScanner,
@@ -594,6 +602,56 @@ fun MainScreen(
             onSelectPeer = { peer ->
                 runtime.connectP2pPeer(peer)
                 showP2pScanner = false
+            }
+        )
+    }
+
+    if (showTupoozP2pScanner) {
+        val tp = state.tupoozP2pState
+        P2pScannerSheet(
+            p2pState = P2pState(
+                wifiP2pEnabled = tp.wifiP2pEnabled,
+                isDiscovering = tp.isDiscovering,
+                isConnecting = tp.isConnecting,
+                isGroupFormed = tp.isConnected,
+                isGroupOwner = tp.isGroupOwner,
+                isVerifiedNinebotGo = tp.isConnected,
+                groupOwnerAddress = tp.groupOwnerAddress,
+                interfaceName = tp.interfaceName,
+                connectedDeviceName = tp.connectedDeviceName,
+                connectedDeviceMac = tp.connectedDeviceMac,
+                showAllDevices = tp.showAllDevices,
+                allPeers = tp.allPeers.map {
+                    P2pPeerItem(
+                        deviceName = it.deviceName,
+                        deviceAddress = it.deviceAddress,
+                        status = it.status,
+                        looksLikeNinebot = it.looksLikeTupooz,
+                        matchedVehicleBleMac = false
+                    )
+                },
+                statusText = tp.statusText
+            ),
+            title = "扫描突破者车机",
+            hint = "请在车机上打开「WIFI视频」界面，再点选下方扫描到的车机进行 Wi-Fi Direct 直连；连上后会自动向 192.168.10.1:4334 投屏。",
+            matchedLabel = "突破者",
+            emptyHint = "正在搜索突破者车机…",
+            onDismiss = {
+                runtime.stopTupoozP2pDiscovery()
+                showTupoozP2pScanner = false
+            },
+            onStartScan = { runtime.startTupoozP2pDiscovery() },
+            onToggleShowAll = { runtime.setTupoozP2pShowAll(it) },
+            onSelectPeer = { peer ->
+                runtime.connectTupoozP2pPeer(
+                    TupoozP2pPeer(
+                        deviceName = peer.deviceName,
+                        deviceAddress = peer.deviceAddress,
+                        status = peer.status,
+                        looksLikeTupooz = peer.looksLikeNinebot
+                    )
+                )
+                showTupoozP2pScanner = false
             }
         )
     }
@@ -1252,6 +1310,7 @@ private fun DashboardLinkCard(
     onDisconnectP2p: () -> Unit,
     onTrustCurrentP2p: () -> Unit,
     onConnectTupoozHotspot: () -> Unit,
+    onOpenTupoozP2pScanner: () -> Unit,
     onDisconnectTupoozHotspot: () -> Unit,
     onEditTupoozHotspot: () -> Unit,
     onScanTupoozQr: () -> Unit,
@@ -1261,8 +1320,8 @@ private fun DashboardLinkCard(
         val wifi = state.tupoozWifiState
         val statusLine = when {
             wifi.isConnecting -> wifi.message
-            wifi.isConnected && state.isStreamingToNinebot -> "已连接车机热点 · 正在投屏"
-            wifi.isConnected -> "已连接车机热点"
+            wifi.isConnected && state.isStreamingToNinebot -> "Wi-Fi Direct 已连接 · 正在投屏"
+            wifi.isConnected -> "Wi-Fi Direct 已连接"
             else -> wifi.message
         }
         val bandLabel = when (state.tupoozHotspotBand) {
@@ -1276,21 +1335,21 @@ private fun DashboardLinkCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "突破者车机热点直连",
+                    "突破者车机直连（Wi-Fi Direct）",
                     color = DashColors.TextPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "车机通常开启隐藏热点（CARLINK-xxxxxx，5 GHz），普通 Wi-Fi 列表可能搜不到；点下方按钮由系统按 SSID 直连，连上后自动向 192.168.10.1 投屏。",
+                    "官方 App 通过 Wi-Fi Direct 与车机组成直连网络后再投屏；仅连 CARLINK 热点无法唤醒车机「WIFI视频」。点下方按钮搜索并连接车机，连上后自动向 192.168.10.1:4334 投屏。",
                     color = DashColors.TextSecondary,
                     fontSize = 12.sp
                 )
             }
             RowDivider(startInset = 16.dp)
             ListRow(
-                title = state.tupoozHotspotSsid,
-                subtitle = "$statusLine · ${if (state.tupoozHotspotHidden) "隐藏网络" else "广播网络"} · $bandLabel",
+                title = state.tupoozP2pState.connectedDeviceName ?: "突破者车机（Wi-Fi Direct）",
+                subtitle = "$statusLine · 备用热点 ${state.tupoozHotspotSsid} · $bandLabel",
                 icon = Icons.Default.WifiTethering,
                 iconTint = when {
                     wifi.isConnected -> DashColors.Green
@@ -1306,7 +1365,7 @@ private fun DashboardLinkCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     CircularProgressIndicator(color = DashColors.Cyan, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                    Text("请在系统弹窗中允许连接，正在等待车机分配 IP…", color = DashColors.TextSecondary, fontSize = 12.sp)
+                    Text("正在搜索或连接车机 Wi-Fi Direct，等待车机分配 IP…", color = DashColors.TextSecondary, fontSize = 12.sp)
                 }
             } else if (wifi.isConnected) {
                 OutlinedButton(
@@ -1315,7 +1374,7 @@ private fun DashboardLinkCard(
                     shape = DashShapes.Small,
                     border = BorderStroke(1.dp, DashColors.Red.copy(alpha = 0.6f))
                 ) {
-                    Text("断开热点", color = DashColors.Red, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("断开直连", color = DashColors.Red, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 Button(
@@ -1324,16 +1383,24 @@ private fun DashboardLinkCard(
                     shape = DashShapes.Small,
                     colors = ButtonDefaults.buttonColors(containerColor = DashColors.Cyan, contentColor = DashColors.BgObsidian)
                 ) {
-                    Text("一键连接车机热点并投屏", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("连接车机并投屏", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
             RowDivider()
             SwitchRow(
                 title = "靠近车辆自动投屏",
-                subtitle = "开启后自动保存车机热点，靠近时由系统自动连接并开始投屏；手动停止后不会反复重连",
+                subtitle = "开启后记住上次配对的车机，靠近时自动通过 Wi-Fi Direct 重连并开始投屏；手动停止后不会反复重连",
                 icon = Icons.Default.PlayArrow,
                 checked = state.tupoozAutoCastEnabled,
                 onCheckedChange = onTupoozAutoCastChange
+            )
+            RowDivider()
+            ListRow(
+                title = "扫描车机直连设备",
+                subtitle = "重新搜索附近车机（Wi-Fi Direct），设备名异常时可打开「显示全部」手动选择",
+                icon = Icons.Default.WifiTethering,
+                iconTint = DashColors.Cyan,
+                onClick = onOpenTupoozP2pScanner
             )
             RowDivider()
             ListRow(

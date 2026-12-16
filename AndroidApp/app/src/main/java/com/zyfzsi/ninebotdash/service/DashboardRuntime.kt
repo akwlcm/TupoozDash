@@ -137,6 +137,9 @@ import com.zyfzsi.ninebotdash.stream.NinebotP2pManager
 import com.zyfzsi.ninebotdash.stream.NinebotUdpSocket
 import com.zyfzsi.ninebotdash.stream.P2pPeerItem
 import com.zyfzsi.ninebotdash.stream.P2pState
+import com.zyfzsi.ninebotdash.stream.TupoozP2pConnector
+import com.zyfzsi.ninebotdash.stream.TupoozP2pState
+import com.zyfzsi.ninebotdash.stream.TupoozSavedPeer
 import com.zyfzsi.ninebotdash.stream.TupoozWifiConnector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -218,6 +221,7 @@ data class DashboardUiState(
     /** 靠近车机（自动连上 CARLINK 热点）时自动开始投屏。 */
     val tupoozAutoCastEnabled: Boolean = true,
     val tupoozWifiState: TupoozWifiConnector.State = TupoozWifiConnector.State(),
+    val tupoozP2pState: TupoozP2pState = TupoozP2pState(),
     val httpPort: Int = 9888,
     val activeHttpPort: Int = 9888,
     val targetFps: Int = 15,
@@ -425,6 +429,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
 
     val linkManager = NinebotLinkManager(appContext)
     private val tupoozWifiConnector = TupoozWifiConnector(appContext)
+    private val tupoozP2pConnector = TupoozP2pConnector(appContext)
     private val streamer = AndroidNinebotStreamer(appContext)
     private val previewServer = AndroidHttpPreviewServer()
     private val sensorProvider = AndroidLocationMotionProvider(appContext)
@@ -695,6 +700,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         externalControllerClient.updateConfig(_uiState.value.externalControllerConfig)
         smartBMSClient.updateConfig(_uiState.value.bmsConfig)
         setupCallbacks()
+        setupTupoozP2pCallbacks()
         bleClient.configureTFTProjection(
             enabled = _uiState.value.hasEverConnectedBle && _uiState.value.bleProjectionTriggerEnabled,
             mode = _uiState.value.bleProjectionMode
@@ -707,8 +713,9 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         syncActiveThemeWallpaperToRenderer()
         applyXiaohaScannerConfig()
         streamer.setPowerSavingEnabled(_uiState.value.powerSavingEnabled)
-        linkManager.p2pManager.start()
+        syncBrandP2pManagers()
         observeP2pState()
+        observeTupoozP2pState()
         logEnvironmentSnapshot("应用启动")
         sensorProvider.start()
         if (_uiState.value.httpPreviewEnabled) {
@@ -1005,6 +1012,33 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                     _uiState.update { it.copy(p2pState = p2p) }
                     if (!wifiWasEnabled && p2p.wifiP2pEnabled) {
                         mainHandler.post { maybeAutoConnectAndCastZeeho("Wi-Fi Direct 已启用") }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeTupoozP2pState() {
+        val collector = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "NinebotDash-TupoozP2pBridge").apply { isDaemon = true }
+        }
+        collector.execute {
+            kotlinx.coroutines.runBlocking {
+                tupoozP2pConnector.state.collect { p2p ->
+                    _uiState.update { ui ->
+                        val linked = p2p.isConnected || p2p.isConnecting || p2p.isDiscovering
+                        ui.copy(
+                            tupoozP2pState = p2p,
+                            tupoozWifiState = if (linked) {
+                                TupoozWifiConnector.State(
+                                    isConnecting = p2p.isConnecting || p2p.isDiscovering,
+                                    isConnected = p2p.isConnected,
+                                    message = p2p.statusText
+                                )
+                            } else {
+                                ui.tupoozWifiState
+                            }
+                        )
                     }
                 }
             }
@@ -1956,14 +1990,14 @@ class DashboardRuntime private constructor(private val appContext: Context) {
     fun connectTupoozHotspot() {
         val current = _uiState.value
         if (current.dashboardModel.brand != DashboardBrand.TUPOOZ) {
-            appendLog("请先在仪表尺寸中选择突破者 M12 Pro，再连接车机热点", "TUPOOZ")
+            appendLog("请先在仪表尺寸中选择突破者 M12 Pro，再连接车机", "TUPOOZ")
             return
         }
-        if (!TupoozWifiConnector.hasPermissions(appContext)) {
+        if (!TupoozP2pConnector.hasPermissions(appContext)) {
             _uiState.update {
                 it.copy(tupoozWifiState = TupoozWifiConnector.State(message = "请先授予附近 Wi-Fi / 定位权限"))
             }
-            appendLog("连接突破者热点需要附近 Wi-Fi 与定位权限", "TUPOOZ")
+            appendLog("连接突破者车机需要附近 Wi-Fi 与定位权限", "TUPOOZ")
             return
         }
         if (current.linkMode != LinkMode.WIFI_MANUAL_IP) {
@@ -1972,52 +2006,24 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         }
         tupoozAutoCastArmed = true
         lastTupoozAutoCastAttemptMs = 0L
+        syncBrandP2pManagers()
         syncTupoozAutoCast()
-        // If the phone is already associated to the dashboard AP (for example after using the
-        // original Tupooz app), do not ask Android for a new network - just start the stream.
-        val connectedSsid = tupoozWifiConnector.currentSsid()
-        val onConfiguredHotspot = connectedSsid == null || connectedSsid.equals(current.tupoozHotspotSsid, ignoreCase = true)
-        if (onConfiguredHotspot && AndroidNetworkAddress.hasReadyLocalIPv4ForTarget(current.manualTargetIp)) {
-            appendLog("已检测到车机热点网段，直接开始向 ${current.manualTargetIp}:4334 投屏", "TUPOOZ")
-            _uiState.update {
-                it.copy(tupoozWifiState = TupoozWifiConnector.State(isConnected = true, message = "已检测到车机热点"))
+        val p2p = tupoozP2pConnector.state.value
+        if (p2p.isConnected) {
+            val ip = p2p.groupOwnerAddress
+            if (!ip.isNullOrBlank() && ip != _uiState.value.manualTargetIp) {
+                linkManager.setManualTargetIp(ip)
+                _uiState.update { it.copy(manualTargetIp = ip) }
             }
+            appendLog("突破者 Wi-Fi Direct 已连接，直接开始投屏", "TUPOOZ")
             refreshLocalIp()
-            startNinebotStreaming(forceUnverifiedP2p = true, isAutoInitiated = true)
-            return
-        }
-        appendLog(
-            "请求连接突破者车机热点 ${current.tupoozHotspotSsid}（隐藏=${current.tupoozHotspotHidden}，频段=${current.tupoozHotspotBand}）",
-            "TUPOOZ"
-        )
-        val config = TupoozWifiConnector.Config(
-            ssid = current.tupoozHotspotSsid,
-            password = current.tupoozHotspotPassword,
-            hidden = current.tupoozHotspotHidden,
-            band = current.tupoozHotspotBand
-        )
-        tupoozWifiConnector.connect(config, object : TupoozWifiConnector.Listener {
-            override fun onStateChanged(state: TupoozWifiConnector.State) {
-                _uiState.update { it.copy(tupoozWifiState = state) }
-            }
-
-            override fun onConnected() {
-                tupoozAutoCastArmed = true
-                appendLog("已连接突破者车机热点 ${_uiState.value.tupoozHotspotSsid}，开始投屏", "TUPOOZ")
-                refreshLocalIp()
+            if (!_uiState.value.isStreamingToNinebot) {
                 startNinebotStreaming(forceUnverifiedP2p = true, isAutoInitiated = true)
             }
-
-            override fun onLost() {
-                tupoozAutoCastArmed = true
-                lastTupoozAutoCastAttemptMs = 0L
-                appendLog("突破者车机热点已断开", "TUPOOZ")
-                if (_uiState.value.isStreamingToNinebot) {
-                    stopNinebotStreaming(sendBleStop = false, recordManualStop = false)
-                }
-                syncTupoozAutoCast()
-            }
-        })
+            return
+        }
+        appendLog("通过 Wi-Fi Direct 搜索并连接突破者车机…", "TUPOOZ")
+        tupoozP2pConnector.connectSavedOrDiscover()
     }
 
     fun disconnectTupoozHotspot() {
@@ -2026,10 +2032,31 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         }
         tupoozAutoCastArmed = false
         lastTupoozAutoCastAttemptMs = 0L
+        tupoozP2pConnector.disconnect()
         tupoozWifiConnector.disconnectQuietly()
         _uiState.update { it.copy(tupoozWifiState = TupoozWifiConnector.State()) }
         syncTupoozAutoCast()
     }
+
+    fun startTupoozP2pDiscovery() {
+        tupoozAutoCastArmed = true
+        syncBrandP2pManagers()
+        tupoozP2pConnector.startDiscovery()
+    }
+
+    fun stopTupoozP2pDiscovery() {
+        tupoozP2pConnector.stopDiscovery()
+    }
+
+    fun setTupoozP2pShowAll(showAll: Boolean) = tupoozP2pConnector.setShowAllDevices(showAll)
+
+    fun connectTupoozP2pPeer(peer: com.zyfzsi.ninebotdash.stream.TupoozP2pPeer) {
+        tupoozAutoCastArmed = true
+        syncBrandP2pManagers()
+        tupoozP2pConnector.connectToPeer(peer)
+    }
+
+    fun hasSavedTupoozP2pPeer(): Boolean = tupoozP2pConnector.hasSavedPeer
 
     fun setTupoozAutoCastEnabled(enabled: Boolean) {
         if (_uiState.value.tupoozAutoCastEnabled == enabled) return
@@ -2059,7 +2086,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                 hidden = current.tupoozHotspotHidden,
                 band = current.tupoozHotspotBand
             ),
-            enabled = active
+            enabled = false
         )
         if (active) {
             ensureTupoozAutoCastWatcher()
@@ -2098,19 +2125,26 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         if (!current.tupoozAutoCastEnabled || current.dashboardModel.brand != DashboardBrand.TUPOOZ) return
         if (current.isStreamingToNinebot || current.isAutoConnectingP2p) return
         if (!tupoozAutoCastArmed) return
-        if (!TupoozWifiConnector.hasPermissions(appContext)) return
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastTupoozAutoCastAttemptMs < 15_000L) return
-        val connectedSsid = tupoozWifiConnector.currentSsid()
-        val onConfiguredHotspot = connectedSsid == null || connectedSsid.equals(current.tupoozHotspotSsid, ignoreCase = true)
-        if (!onConfiguredHotspot || !AndroidNetworkAddress.hasReadyLocalIPv4ForTarget(current.manualTargetIp)) return
-        lastTupoozAutoCastAttemptMs = now
-        appendLog("检测到已靠近车机热点（$triggerReason），自动开始投屏", "TUPOOZ")
-        _uiState.update {
-            it.copy(tupoozWifiState = TupoozWifiConnector.State(isConnected = true, message = "已连接车机热点"))
+        if (!TupoozP2pConnector.hasPermissions(appContext)) return
+        val p2p = tupoozP2pConnector.state.value
+        if (p2p.isConnected) {
+            val ip = p2p.groupOwnerAddress
+            if (!ip.isNullOrBlank() && ip != current.manualTargetIp) {
+                linkManager.setManualTargetIp(ip)
+                _uiState.update { it.copy(manualTargetIp = ip) }
+            }
+            appendLog("检测到突破者 Wi-Fi Direct 已连接（$triggerReason），自动开始投屏", "TUPOOZ")
+            refreshLocalIp()
+            startNinebotStreaming(forceUnverifiedP2p = true, isAutoInitiated = true)
+            return
         }
-        refreshLocalIp()
-        startNinebotStreaming(forceUnverifiedP2p = true, isAutoInitiated = true)
+        if (p2p.isConnecting) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastTupoozAutoCastAttemptMs < 10_000L) return
+        if (!tupoozP2pConnector.hasSavedPeer && p2p.isDiscovering) return
+        lastTupoozAutoCastAttemptMs = now
+        appendLog("靠近突破者车机（$triggerReason），自动搜索 Wi-Fi Direct 信号", "TUPOOZ")
+        tupoozP2pConnector.connectSavedOrDiscover()
     }
 
     fun setDashboardModel(model: NinebotDashboardModel) {
@@ -2127,6 +2161,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             _uiState.update { it.copy(linkMode = LinkMode.WIFI_MANUAL_IP) }
             appendLog("突破者仪表使用车机热点直连，已切换到「仪表 Wi-Fi 热点」模式", "TUPOOZ")
         } else if (current.dashboardModel.brand == DashboardBrand.TUPOOZ && model.brand != DashboardBrand.TUPOOZ) {
+            tupoozP2pConnector.disconnect()
             tupoozWifiConnector.disconnectQuietly()
             _uiState.update { it.copy(tupoozWifiState = TupoozWifiConnector.State()) }
         }
@@ -2210,6 +2245,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                 }
             }
         }
+        syncBrandP2pManagers()
         syncTupoozAutoCast()
     }
 
@@ -2597,6 +2633,8 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         val model = _uiState.value.dashboardModel
         val endpoint = linkManager.resolveEndpoint()
         val p2pState = _uiState.value.p2pState
+        val tupoozP2p = tupoozP2pConnector.state.value
+        val tupoozP2pConnected = model.brand == DashboardBrand.TUPOOZ && tupoozP2p.isConnected
         val zeehoRoute = if (model.brand == DashboardBrand.ZEEHO) {
             ZeehoPxcDiscovery.resolveStreamRoute(
                 isP2pLinkMode = endpoint.mode == LinkMode.WIFI_DIRECT_P2P,
@@ -2631,7 +2669,8 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             appendLog(endpoint.warningMessage ?: "仪表连接未就绪", "NINEBOT")
         }
         setPendingStreamAfterP2p(false)
-        val targetIp = zeehoRoute?.targetIp ?: endpoint.targetIp.trim()
+        val tupoozP2pIp = if (tupoozP2pConnected) tupoozP2p.groupOwnerAddress else null
+        val targetIp = zeehoRoute?.targetIp ?: tupoozP2pIp ?: endpoint.targetIp.trim()
         val effectiveTargetIp = if (targetIp.isEmpty() && model.brand == DashboardBrand.TUPOOZ) model.defaultIp else targetIp
         if (effectiveTargetIp.isEmpty() && model.brand != DashboardBrand.ZEEHO) {
             appendLog("请先填写有效的仪表 IP 地址（默认 ${model.defaultIp}）", "NINEBOT")
@@ -2671,11 +2710,16 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                 fgsRejectedInBg = !fgsStarted && !appForeground
             }
             streamer.setPowerSavingEnabled(_uiState.value.powerSavingEnabled)
-            streamer.setP2pGroupFormed(_uiState.value.p2pState.isGroupFormed)
+            streamer.setP2pGroupFormed(
+                if (model.brand == DashboardBrand.TUPOOZ) tupoozP2pConnected
+                else _uiState.value.p2pState.isGroupFormed
+            )
             streamer.start(
                 targetIP = effectiveTargetIp,
-                preferP2pInterface = zeehoRoute?.preferP2pInterface ?: endpoint.preferP2pInterface,
-                preferredInterfaceName = zeehoRoute?.preferredInterfaceName ?: endpoint.interfaceName,
+                preferP2pInterface = if (tupoozP2pConnected) true
+                    else zeehoRoute?.preferP2pInterface ?: endpoint.preferP2pInterface,
+                preferredInterfaceName = if (tupoozP2pConnected) tupoozP2p.interfaceName
+                    else zeehoRoute?.preferredInterfaceName ?: endpoint.interfaceName,
                 allowP2pInterfaceFallback = zeehoRoute?.allowP2pInterfaceFallback ?: true,
                 model = model,
                 fps = _uiState.value.targetFps,
@@ -4537,6 +4581,57 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             }
         }.onFailure {
             appendLog("读取 Keystore BLE 配置失败：${it.message}", "BLE")
+        }
+    }
+
+    private fun syncBrandP2pManagers() {
+        val isTupooz = _uiState.value.dashboardModel.brand == DashboardBrand.TUPOOZ
+        if (isTupooz) {
+            if (_uiState.value.p2pState.isGroupFormed) {
+                linkManager.p2pManager.disconnectGroup()
+            }
+            linkManager.p2pManager.stop()
+            tupoozP2pConnector.start()
+        } else {
+            tupoozP2pConnector.stop()
+            linkManager.p2pManager.start()
+        }
+    }
+
+    private fun setupTupoozP2pCallbacks() {
+        tupoozP2pConnector.onLog = { msg -> appendLog(msg, "TUPOOZ") }
+        tupoozP2pConnector.onConnected = onConnected@{ ip, name ->
+            if (_uiState.value.dashboardModel.brand != DashboardBrand.TUPOOZ) return@onConnected
+            if (ip.isNotBlank() && ip != _uiState.value.manualTargetIp) {
+                linkManager.setManualTargetIp(ip)
+                _uiState.update { it.copy(manualTargetIp = ip) }
+            }
+            tupoozAutoCastArmed = true
+            lastTupoozAutoCastAttemptMs = SystemClock.elapsedRealtime()
+            _uiState.update {
+                it.copy(
+                    tupoozWifiState = TupoozWifiConnector.State(
+                        isConnected = true,
+                        message = "已通过 Wi-Fi Direct 连接 $name"
+                    )
+                )
+            }
+            appendLog("已通过 Wi-Fi Direct 连接突破者车机 $name（$ip），开始投屏", "TUPOOZ")
+            refreshLocalIp()
+            startNinebotStreaming(forceUnverifiedP2p = true, isAutoInitiated = true)
+        }
+        tupoozP2pConnector.onDisconnected = {
+            if (_uiState.value.dashboardModel.brand == DashboardBrand.TUPOOZ) {
+                _uiState.update {
+                    it.copy(tupoozWifiState = TupoozWifiConnector.State(message = "车机 Wi-Fi Direct 已断开"))
+                }
+                if (_uiState.value.isStreamingToNinebot) {
+                    stopNinebotStreaming(sendBleStop = false, recordManualStop = false)
+                }
+                tupoozAutoCastArmed = true
+                lastTupoozAutoCastAttemptMs = 0L
+                syncTupoozAutoCast()
+            }
         }
     }
 

@@ -170,9 +170,9 @@ data class DashScreenProfile(
 
         val TUPOOZ_M12_PRO = DashScreenProfile(
             id = "tupoozm12pro",
-            displayName = "突破者 M12 Pro (1440×720)",
-            width = 1440.0,
-            height = 720.0,
+            displayName = "突破者 M12 Pro (1024×512)",
+            width = 1024.0,
+            height = 512.0,
             physicalInches = 7.2,
             topInset = 0.0,
             floatingAnchor = KeepoutAnchor.NONE,
@@ -301,7 +301,7 @@ data class DashScreenProfile(
                 "7inch", "7", "1024x600" -> SEVEN_INCH
                 "zeeho6.2inch", "zeeho_6.2inch", "zeeho62", "6.2inch", "6.2", "1024x480" -> ZEEHO_SIX_TWO_INCH
                 "zeehoae3", "zeeho_ae3", "ae3", "1600x770" -> ZEEHO_AE3_FIVE_INCH
-                "tupoozm12pro", "tupooz_m12pro", "tupooz", "m12pro", "1440x720" -> TUPOOZ_M12_PRO
+                "tupoozm12pro", "tupooz_m12pro", "tupooz", "m12pro", "1024x512" -> TUPOOZ_M12_PRO
                 "clean", "clean_full", "fullscreen", "zeeho" -> CLEAN_FULL_SCREEN
                 "phone", "phone_full", "phone_fullscreen" -> phoneFullScreen()
                 "topleft", "top_left", "top_left_dock" -> TOP_LEFT_KEEPOUT

@@ -9,7 +9,7 @@ import java.nio.ByteBuffer
 
 /**
  * Reverse-engineered 突破者 (Tupooz / `com.szats.breakthrough`) Wi-Fi projection protocol for the
- * M12 Pro 1440×720 head unit (`192.168.10.1:4334`).
+ * M12 Pro 1024×512 head unit (`192.168.10.1:4334`).
  *
  * Wire format (big-endian, 19-byte header):
  * ```

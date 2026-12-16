@@ -70,7 +70,7 @@
 > 本仓库是基于 **[Fancy (zyfzsi) / NinebotDash](https://github.com/zyfzsi/NinebotDash)** `v1.7.1` 的非官方二次开发版本，**不是 NinebotDash 官方发布**，与原作者无隶属、合作、授权或背书关系。
 >
 > - **修改日期**：2026-12-16
-> - **二次开发内容**：新增突破者（Tupooz）M12 Pro 车机 Wi-Fi 热点直连投屏、扫码配置车机 Wi-Fi、靠近车辆自动投屏（可在设置卡片中关闭）。
+> - **二次开发内容**：新增突破者（Tupooz）M12 Pro 车机 Wi-Fi Direct（P2P）直连投屏、1024×512 原生画质与 SPS/PPS 复送、扫码配置车机 Wi-Fi、靠近车辆自动回连投屏（可在设置卡片中关闭）。
 > - **许可与署名**：原项目及本衍生代码均按 **GPL-3.0-only** 及原仓库 [NOTICE](NOTICE) 的附加条款提供；原版权、`LICENSE`、`NOTICE` 与作者署名均完整保留。详见 [SECONDARY_DEVELOPMENT.md](SECONDARY_DEVELOPMENT.md)。
 > - 本仓库仅用于个人学习与自用开发；若需公开分发编译产物，请遵守 `NOTICE` 中关于修改版区分、品牌与包名的要求。
 

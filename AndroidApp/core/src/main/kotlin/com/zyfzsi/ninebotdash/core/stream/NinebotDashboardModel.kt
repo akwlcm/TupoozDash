@@ -16,7 +16,7 @@ enum class NinebotTransportCodec {
     H264_KCP,
     /** ZEEHO 6.2-inch TFT: Annex-B H.264 Baseline over PXC/MotoPlay reverse TCP (10930 announce -> 10922/10921/10920 pull). */
     H264_ZEEHO_TCP,
-    /** 突破者 M12 Pro 1440×720: Annex-B H.264 over a custom framed TCP protocol on 192.168.10.1:4334. */
+    /** 突破者 M12 Pro 1024×512: Annex-B H.264 over a custom framed TCP protocol on 192.168.10.1:4334. */
     H264_TUPOOZ_TCP
 }
 
@@ -107,7 +107,7 @@ enum class NinebotDashboardModel(
         specSummary = "实验测试 · 极核 AE3 5 寸 (1600×770) · PXC/TCP 原生渲染，支持 60 FPS"
     ),
     /**
-     * 突破者 M12 Pro 1440×720：突破者 App WiFi 投屏私有协议（TCP 192.168.10.1:4334）。
+     * 突破者 M12 Pro 1024×512：突破者 App WiFi 投屏私有协议（TCP 192.168.10.1:4334）。
      * 连接车机热点（如 CARLINK-xxxxxx）后直接向车机推送 H.264。
      */
     TUPOOZ_M12_PRO(
@@ -115,13 +115,13 @@ enum class NinebotDashboardModel(
         displayName = "突破者 M12 Pro（实验）",
         shortBadge = "突破者 M12 Pro",
         shortActionTitle = "突破者 M12 Pro 车机",
-        width = 1440,
-        height = 720,
+        width = 1024,
+        height = 512,
         codec = NinebotTransportCodec.H264_TUPOOZ_TCP,
         defaultIp = "192.168.10.1",
         maxFps = 30,
         recommendedFps = 20,
-        specSummary = "实验支持 · 突破者 M12 Pro (1440×720) · TCP 4334 直连"
+        specSummary = "实验支持 · 突破者 M12 Pro (1024×512) · TCP 4334 直连"
     );
 
     val brand: com.zyfzsi.ninebotdash.core.telemetry.DashboardBrand

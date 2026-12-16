@@ -27,7 +27,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * 突破者 (Tupooz) M12 Pro 1440×720 WiFi projection streamer.
+ * 突破者 (Tupooz) M12 Pro 1024×512 WiFi projection streamer.
  *
  * Connects to the head unit's TCP endpoint ([TupoozProtocol.PORT] on 192.168.10.1), performs the
  * observed hello + time-sync handshake, sends SPS/PPS as a (1,3) config message, then pushes each
@@ -64,6 +64,10 @@ class AndroidTupoozStreamer(private val appContext: Context) {
 
     private var currentStats = NinebotStreamStats(dashboardModel = NinebotDashboardModel.TUPOOZ_M12_PRO)
     @Volatile private var acceptsFrames = false
+
+    /** Set by the RX thread when the head unit re-requests stream configuration via (2,1). */
+    @Volatile private var configResendRequested = false
+    @Volatile private var configSentOnce = false
 
     var onStats: ((NinebotStreamStats) -> Unit)? = null
     var onLog: ((String) -> Unit)? = null
@@ -398,6 +402,8 @@ class AndroidTupoozStreamer(private val appContext: Context) {
     ) {
         val output = socket.getOutputStream()
         val input = socket.getInputStream()
+        configSentOnce = false
+        configResendRequested = false
         var seq = 0
         val nextSeq = { seq += 1; seq }
 
@@ -468,6 +474,8 @@ class AndroidTupoozStreamer(private val appContext: Context) {
         var lastKeyframeSec = Double.NEGATIVE_INFINITY
         var sentFirstFrame = false
         var lastConfig: ByteArray? = null
+        var configSentCount = 0
+        var secondConfigDueMs = Long.MAX_VALUE
         var encoder: AndroidH264Encoder? = null
         var sessionEncodeBitmap: Bitmap? = null
         var sessionEncodeCanvas: Canvas? = null
@@ -478,6 +486,16 @@ class AndroidTupoozStreamer(private val appContext: Context) {
                 if (nowMs >= nextHeartbeatMs) {
                     writeMsg(TupoozProtocol.heartbeat(nextSeq()))
                     nextHeartbeatMs = nowMs + 1000L
+                }
+
+                val cfg = lastConfig
+                if (cfg != null && configSentCount == 1 &&
+                    (configResendRequested || nowMs >= secondConfigDueMs)
+                ) {
+                    writeMsg(TupoozProtocol.config(nextSeq(), cfg))
+                    configSentCount = 2
+                    configResendRequested = false
+                    emitLog("突破者 SPS/PPS 配置已复送（车机请求配置确认）")
                 }
 
                 val nowNs = SystemClock.elapsedRealtimeNanos()
@@ -563,6 +581,12 @@ class AndroidTupoozStreamer(private val appContext: Context) {
                 if (configBytes != null && (lastConfig == null || !configBytes.contentEquals(lastConfig))) {
                     writeMsg(TupoozProtocol.config(nextSeq(), configBytes))
                     lastConfig = configBytes
+                    if (configSentCount == 0) {
+                        configSentCount = 1
+                        configSentOnce = true
+                        configResendRequested = false
+                        secondConfigDueMs = SystemClock.elapsedRealtime() + 150L
+                    }
                     emitLog("突破者 SPS/PPS 配置已发送（${configBytes.size}B）")
                 }
 
@@ -671,6 +695,9 @@ class AndroidTupoozStreamer(private val appContext: Context) {
                                     (msg.payload[o + 3].toInt() and 0xFF)
                             }
                             emitLog("突破者车机能力上报：$caps")
+                            if (configSentOnce && !configResendRequested) {
+                                configResendRequested = true
+                            }
                         }
                         msg.a == TupoozProtocol.FAMILY_LINK && msg.c == TupoozProtocol.CMD_CONFIG_ACK -> {
                             emitLog("突破者车机已确认 SPS/PPS 配置")
