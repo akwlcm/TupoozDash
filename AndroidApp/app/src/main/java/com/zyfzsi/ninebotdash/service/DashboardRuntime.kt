@@ -1210,7 +1210,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
         ) {
             DashboardForegroundService.start(
                 appContext,
-                "NinebotDash 正在投屏到${prev.dashboardModel.shortActionTitle}"
+                "TupoozDash 正在投屏到${prev.dashboardModel.shortActionTitle}"
             )
         }
     }
@@ -2224,7 +2224,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                     DashboardForegroundService.updateNotification(
                         appContext,
                         "正在切换至${model.shortActionTitle}…",
-                        "NinebotDash 正在投屏到${model.shortActionTitle}"
+                        "TupoozDash 正在投屏到${model.shortActionTitle}"
                     )
                 }
                 streamer.setP2pGroupFormed(p2pState.isGroupFormed)
@@ -2706,7 +2706,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
             activeStreamStartGen = startGen
             _uiState.update { it.copy(isStreamingToNinebot = true) }
             if (_uiState.value.keepAliveEnabled) {
-                val fgsStarted = DashboardForegroundService.start(appContext, "NinebotDash 正在投屏到${model.shortActionTitle}")
+                val fgsStarted = DashboardForegroundService.start(appContext, "TupoozDash 正在投屏到${model.shortActionTitle}")
                 fgsRejectedInBg = !fgsStarted && !appForeground
             }
             streamer.setPowerSavingEnabled(_uiState.value.powerSavingEnabled)
@@ -4691,7 +4691,7 @@ class DashboardRuntime private constructor(private val appContext: Context) {
                     DashboardForegroundService.updateNotification(
                         appContext,
                         "${stats.statusText} · ${String.format(Locale.US, "%.1f FPS", stats.currentFps)}",
-                        "NinebotDash 正在投屏到$modelTitle"
+                        "TupoozDash 正在投屏到$modelTitle"
                     )
                 }
             }

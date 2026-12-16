@@ -5,6 +5,10 @@
 - **原项目**：NinebotDash — 九号全彩仪表跨平台开源自定义投屏工具
 - **原作者**：Fancy（`zyfzsi`）
 - **原仓库**：https://github.com/zyfzsi/NinebotDash
+- **本仓库**：https://github.com/akwlcm/TupoozDash
+- **衍生应用名**：TupoozDash
+- **Android 包名**：`com.akwlcm.tupoozdash`
+- **iOS Bundle ID**：`com.akwlcm.tupoozdash`
 - **基于版本**：`v1.7.1`（Build 34）
 - **许可**：GNU General Public License v3.0 only（GPL-3.0-only），并适用原仓库 `NOTICE` 中的 GPL-3.0 第 7 条附加条款
 
@@ -41,4 +45,4 @@
 
 ## 分发提醒
 
-若将本仓库中的代码或编译产物对外公开分发，请先阅读原仓库的 `NOTICE`，并按其要求使用区分度明确的应用名、图标与包名，避免与官方 NinebotDash 安装包混淆。
+本仓库已按原仓库 `NOTICE` 的附加条款进行区分：应用显示名为 **TupoozDash**，仓库名为 **TupoozDash**，Android 包名与 iOS Bundle ID 为 `com.akwlcm.tupoozdash`，并替换了官方图标。公开分发时仍须保留原版权、`LICENSE`、`NOTICE` 及 SPDX 头，并明确标注非官方衍生版本。

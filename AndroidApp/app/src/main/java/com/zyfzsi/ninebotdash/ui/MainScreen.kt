@@ -515,7 +515,7 @@ fun MainScreen(
             }
 
             Text(
-                "NinebotDash v${BuildConfig.VERSION_NAME}　开源免费，谨防倒卖",
+                "TupoozDash v${BuildConfig.VERSION_NAME}　基于 NinebotDash 二次开发 · 非官方版本",
                 color = DashColors.TextTertiary,
                 fontSize = 11.5.sp,
                 textAlign = TextAlign.Center,
@@ -2169,7 +2169,7 @@ private fun WelcomeNoticeDialog(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text("欢迎使用 NinebotDash", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("欢迎使用 TupoozDash", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text("开源免费，首次使用请花 30 秒看完", color = DashColors.TextSecondary, fontSize = 12.5.sp)
             }
             Box(

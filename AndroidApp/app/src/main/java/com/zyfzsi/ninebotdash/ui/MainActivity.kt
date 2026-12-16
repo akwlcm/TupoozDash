@@ -312,10 +312,10 @@ class MainActivity : ComponentActivity() {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "NinebotDash Android 诊断日志")
+            putExtra(Intent.EXTRA_SUBJECT, "TupoozDash Android 诊断日志")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(shareIntent, "导出 NinebotDash 诊断日志 (.txt)"))
+        startActivity(Intent.createChooser(shareIntent, "导出 TupoozDash 诊断日志 (.txt)"))
     }
 
     private fun isXiaomiFamilyDevice(): Boolean {
@@ -336,7 +336,7 @@ class MainActivity : ComponentActivity() {
                         "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"
                     )
                     putExtra("package_name", packageName)
-                    putExtra("package_label", "NinebotDash")
+                    putExtra("package_label", "TupoozDash")
                 }
                 if (runCatching { startActivity(miuiPowerIntent) }.isSuccess) {
                     Toast.makeText(this, "请将澎湃OS省电策略勾选为「无限制」", Toast.LENGTH_LONG).show()

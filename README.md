@@ -1,66 +1,30 @@
 <div align="center">
-  <img src="assets/app-icon.png" alt="NinebotDash Icon" width="112" />
-  <h1>NinebotDash · Tupooz 二次开发版</h1>
-  <p><strong>九号全彩仪表跨平台开源自定义投屏工具（iOS · Android · macOS）</strong></p>
+  <img src="assets/app-icon.png" alt="TupoozDash Icon" width="112" />
+  <h1>TupoozDash · 突破者 M12 Pro 投屏增强版</h1>
+  <p><strong>基于 NinebotDash v1.7.1 的非官方二次开发版 · Android Wi-Fi Direct 投屏</strong></p>
 
   <p>
-    <a href="https://github.com/zyfzsi/NinebotDash/stargazers">
-      <img src="https://img.shields.io/github/stars/zyfzsi/NinebotDash?style=flat-square&logo=github&label=Stars&color=f59e0b" alt="GitHub Stars" />
-    </a>
-    <a href="https://github.com/zyfzsi/NinebotDash/actions/workflows/build-ios-ipa.yml">
-      <img src="https://github.com/zyfzsi/NinebotDash/actions/workflows/build-ios-ipa.yml/badge.svg" alt="Build iOS IPA &amp; Android APK" />
-    </a>
-    <a href="https://github.com/zyfzsi/NinebotDash/releases/latest">
-      <img src="https://img.shields.io/github/v/release/zyfzsi/NinebotDash?label=Latest%20Release&color=0ea5e9&style=flat-square" alt="Latest Release" />
-    </a>
-    <a href="#fluxcluster-流光座舱引擎">
-      <img src="https://img.shields.io/badge/Engine-FluxCluster%20HMI-8b5cf6?style=flat-square" alt="FluxCluster HMI Engine" />
-    </a>
-    <img src="https://img.shields.io/badge/iOS-16.0%2B%20(IPA)-10b981?style=flat-square" alt="iOS 16.0+" />
+    <img src="https://img.shields.io/badge/Based%20on-NinebotDash%20v1.7.1-0ea5e9?style=flat-square" alt="Based on NinebotDash v1.7.1" />
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(APK)-3ddc84?style=flat-square" alt="Android 8.0+" />
-    <img src="https://img.shields.io/badge/BLE-Read--Only%20V2-38bdf8?style=flat-square" alt="BLE Read-Only V2" />
+    <img src="https://img.shields.io/badge/Package-com.akwlcm.tupoozdash-38bdf8?style=flat-square" alt="Package com.akwlcm.tupoozdash" />
+    <img src="https://img.shields.io/badge/Status-Unofficial%20Derivative-f59e0b?style=flat-square" alt="Unofficial Derivative" />
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-GPL--3.0-22c55e?style=flat-square" alt="License: GPL-3.0" />
     </a>
-    <a href="#作者与交流">
-      <img src="https://img.shields.io/badge/Author-%40Fancy-111827?style=flat-square" alt="Author @Fancy" />
-    </a>
   </p>
 
   <p>
-    <a href="https://pan.quark.cn/s/2739c601a8be">
-      <img src="https://img.shields.io/badge/%E5%9B%BD%E5%86%85%E9%AB%98%E9%80%9F%E4%B8%8B%E8%BD%BD-%E5%A4%B8%E5%85%8B%E7%BD%91%E7%9B%98%20(IPA%20%2F%20APK)-ff6b00?style=for-the-badge" alt="国内高速下载：夸克网盘 (IPA / APK)" />
-    </a>
-    &nbsp;
-    <a href="https://github.com/zyfzsi/NinebotDash/releases/latest">
-      <img src="https://img.shields.io/badge/GitHub%20Releases-%E5%AE%98%E6%96%B9%E4%B8%8B%E8%BD%BD%20(IPA%20%2F%20APK)-0ea5e9?style=for-the-badge&logo=github" alt="GitHub Releases 官方下载 (IPA / APK)" />
-    </a>
-  </p>
-
-  <p>
-    <a href="https://pan.quark.cn/s/2739c601a8be"><strong>夸克网盘直下 (国内高速)</strong></a>
+    <a href="https://github.com/zyfzsi/NinebotDash"><strong>原版 NinebotDash（作者 Fancy / zyfzsi）</strong></a>
     ·
-    <a href="https://github.com/zyfzsi/NinebotDash/releases/latest"><strong>GitHub 下载 (IPA / APK)</strong></a>
-    ·
-    <a href="#fluxcluster-流光座舱引擎">座舱引擎</a>
-    ·
-    <a href="#内置主题">内置主题</a>
-    ·
-    <a href="docs/CONTRIBUTING_THEMES.md">社区主题投稿</a>
+    <a href="https://github.com/zyfzsi/NinebotDash/releases/latest"><strong>原版上游下载</strong></a>
     ·
     <a href="#快速上手">快速上手</a>
     ·
     <a href="#高德骑行导航">高德骑行导航</a>
     ·
-    <a href="#离线蓝牙与电量配置">蓝牙与电量</a>
-    ·
     <a href="#本地编译与预览">源码编译</a>
     ·
-    <a href="#常见问题">常见问题</a>
-    ·
-    <a href="#支持与请喝咖啡">请喝咖啡 ☕</a>
-    ·
-    <a href="https://github.com/zyfzsi/NinebotDash/issues">反馈问题</a>
+    <a href="SECONDARY_DEVELOPMENT.md">二次开发声明</a>
   </p>
 </div>
 
@@ -71,8 +35,9 @@
 >
 > - **修改日期**：2026-12-16
 > - **二次开发内容**：新增突破者（Tupooz）M12 Pro 车机 Wi-Fi Direct（P2P）直连投屏、1024×512 原生画质与 SPS/PPS 复送、扫码配置车机 Wi-Fi、靠近车辆自动回连投屏（可在设置卡片中关闭）。
+> - **修改版区分**：应用显示名改为 **TupoozDash**，Android 包名改为 `com.akwlcm.tupoozdash`，iOS Bundle ID 改为 `com.akwlcm.tupoozdash`，并已替换项目图标；仓库名改为 **TupoozDash**。请勿与官方 NinebotDash 混淆。
 > - **许可与署名**：原项目及本衍生代码均按 **GPL-3.0-only** 及原仓库 [NOTICE](NOTICE) 的附加条款提供；原版权、`LICENSE`、`NOTICE` 与作者署名均完整保留。详见 [SECONDARY_DEVELOPMENT.md](SECONDARY_DEVELOPMENT.md)。
-> - 本仓库仅用于个人学习与自用开发；若需公开分发编译产物，请遵守 `NOTICE` 中关于修改版区分、品牌与包名的要求。
+> - 本仓库为个人自用的非官方衍生版本，不代表原作者观点或获得其背书；仅用于技术交流与个人自用。
 
 ---
 
@@ -224,21 +189,19 @@ NinebotDash 已在 iOS / Android 双端内置独立的 **「仪表主题画廊�
 
 ### 1. 安装应用
 
-选择任意渠道下载对应安装包（双渠道同步更新）：
+本仓库主要发布 **TupoozDash Android APK**（基于上游代码二次开发；iOS 工程保留但未另行发布签名 IPA）：
 
-- **国内高速下载（夸克网盘，推荐）**：👉 **[https://pan.quark.cn/s/2739c601a8be](https://pan.quark.cn/s/2739c601a8be)**
-- **GitHub 官方源**：前往 [Releases 页面](https://github.com/zyfzsi/NinebotDash/releases/latest) 下载
+- **本仓库 Releases**：下载 `TupoozDash-Android-*.apk` 直接安装。
+- **原版 NinebotDash**：请前往 [上游 Releases](https://github.com/zyfzsi/NinebotDash/releases/latest)；原版与本衍生版包名不同，可以并存，但投屏时请只保留一个应用在前台。
 
 安装说明：
 
-- **iOS（16.0+）**：下载 `NinebotDash-*-unsigned.ipa`（Bundle ID：`com.zyfzsi.ninebotdash`）。
-  - 已安装 **TrollStore**：分享并通过 TrollStore 直接安装。
-  - 未越狱设备：使用 [Sideloadly](https://sideloadly.io/) / AltStore / SideStore / 爱思助手签名安装；首次打开前在 **设置 → 通用 → VPN 与设备管理** 中信任证书（免费 Apple ID 签名每 7 天需续签）。
-- **Android / 鸿蒙（Android 8.0+）**：下载 `NinebotDash-Android-*-release.apk` 直接安装（允许安装未知来源应用，同包名支持覆盖升级）。
+- **Android / 鸿蒙（Android 8.0+）**：包名为 `com.akwlcm.tupoozdash`，与官方 `com.zyfzsi.ninebotdash` 不同，需全新安装，不能覆盖旧版；首次安装请允许安装未知来源应用。
+- **iOS 工程（未发布构建）**：Bundle ID 已改为 `com.akwlcm.tupoozdash`；如需自行构建，须使用自己的签名证书。
 
 ### 2. 授予权限
 
-首次打开 NinebotDash 时，按提示授予以下权限：
+首次打开 TupoozDash 时，按提示授予以下权限：
 - **定位权限**：建议选择「始终允许」，避免锁屏后测速中断。
 - **本地网络 / 附近设备（Wi-Fi 与蓝牙）**：用于仪表投屏通信及读取蓝牙遥测 / 小哈锂电广播。
 - **运动与健身 / 通知权限**：用于惯导速度融合与后台前台服务保活。
@@ -435,7 +398,7 @@ swift run NinebotDashPreview --target 192.168.1.1 --fps 30 --theme motosport
 ## 开源许可与免责声明
 
 - **开源许可**：本项目源代码采用 **[GNU General Public License v3.0 (GPL-3.0-only)](LICENSE)** 协议开源，并附带依据 GPL-3.0 第 7 条制定的品牌保护与来源区分条款（详见 **[NOTICE](NOTICE)**）。任何复制、修改或衍生分发均须遵循 GPL-3.0 保留完整版权声明、作者署名、修改日期及相同开源许可。
-- **品牌保护与非混淆要求（GPL-3.0 §7）**：代码开源不代表授予 `NinebotDash` 项目名、`FluxCluster` 标识、官方 App 图标及 `com.zyfzsi.ninebotdash` 包名的使用权。任何第三方修改版或二次打包分发须更换显著不同的应用名称、图标与 Bundle ID / Application ID，并明确标注为非官方衍生版本（详见 [NOTICE](NOTICE)）。本仓库为 NinebotDash 唯一官方发布渠道。
+- **品牌保护与非混淆要求（GPL-3.0 §7）**：代码开源不代表授予 `NinebotDash` 项目名、`FluxCluster` 标识、官方 App 图标及 `com.zyfzsi.ninebotdash` 包名的使用权。本仓库为基于 NinebotDash 的非官方衍生版，不是官方发布渠道；官方版本与发布请以 [zyfzsi/NinebotDash](https://github.com/zyfzsi/NinebotDash) 为准。
 - **第三方商标与非官方声明**：`Ninebot`、`Segway`、`九号`、`ZEEHO`、`极核` 及相关标识均为各自权利人的注册商标。本项目为独立第三方开源项目，与九号公司（Ninebot / Segway）、极核（ZEEHO / 春风动力）及任何车辆制造商无隶属、合作、授权或背书关系。
 - **同人二创与游戏/动漫 IP 归属声明**：内置「流萤 · 萨姆（`firefly`）」主题属于基于《崩坏：星穹铁道》的非商业粉丝同人致敬二创（相关角色形象、名称及游戏标识版权归上海米哈游影铁科技有限公司 miHoYo / HoYoverse 所有）；内置「自由高达 · X10A（`freedom`）」主题属于基于《机动战士高达 SEED》的非商业粉丝同人致敬二创（相关机体概念与标识版权归 SOTSU / SUNRISE / Bandai Namco Filmworks 所有）。本项目与上述版权方均无隶属、合作或授权关系；仓库 `GPL-3.0-only` 协议仅覆盖原创渲染、动画与仪表源码，不包含或转授 `Resources/Firefly/`、`Resources/Freedom/`（及 Android 对应 `assets/themes/`）下相关美术素材的任何权利；严禁将上述主题及相关素材用于商业用途（详见 [NOTICE](NOTICE)）。
 - **骑行安全免责声明**：本软件按「原样（AS IS）」提供，仅作辅助骑行显示用途。实际车速、电量与行车安全请以车辆原厂显示及道路状况为准，骑行途中请遵守交通法规，切勿低头操作手机。

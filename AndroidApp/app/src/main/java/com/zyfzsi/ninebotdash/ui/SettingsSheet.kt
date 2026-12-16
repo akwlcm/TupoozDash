@@ -284,7 +284,7 @@ fun SettingsSheet(
                         NinebotDashboardModel.FIVE_INCH -> "推荐 15 FPS，延迟最低"
                         NinebotDashboardModel.ZEEHO_SIX_TWO_INCH -> "极核 6.2 寸支持最高 60 FPS（常用 25 / 30 FPS，可切换 60 FPS 测试）"
                         NinebotDashboardModel.ZEEHO_AE3_FIVE_INCH -> "极核 AE3 支持最高 60 FPS（推荐 30 FPS，1600×770 原生渲染）"
-                        NinebotDashboardModel.TUPOOZ_M12_PRO -> "突破者 M12 Pro 推荐 20 FPS（1440×720），实测 22 FPS 左右较稳"
+                        NinebotDashboardModel.TUPOOZ_M12_PRO -> "突破者 M12 Pro 推荐 20 FPS（1024×512 原生画质），实测 22 FPS 左右较稳"
                     }
                 ) {
                     ChipRow(

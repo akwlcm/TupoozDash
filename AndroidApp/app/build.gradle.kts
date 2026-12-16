@@ -47,7 +47,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.zyfzsi.ninebotdash"
+        applicationId = "com.akwlcm.tupoozdash"
         minSdk = 26
         targetSdk = 35
         versionCode = 34

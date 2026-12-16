@@ -84,7 +84,7 @@ class DashboardForegroundService : Service() {
             return candidates.distinct()
         }
 
-        fun start(context: Context, title: String = "NinebotDash 正在投屏到九号 5 寸仪表"): Boolean {
+        fun start(context: Context, title: String = "TupoozDash 正在投屏"): Boolean {
             var failure: Throwable? = null
             val started = synchronized(fgsStateLock) {
                 val token = nextStartToken++
@@ -120,7 +120,7 @@ class DashboardForegroundService : Service() {
         fun updateNotification(
             context: Context,
             statusText: String,
-            title: String = "NinebotDash 正在投屏到九号仪表"
+            title: String = "TupoozDash 正在投屏"
         ) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             val active = runCatching {
@@ -150,7 +150,7 @@ class DashboardForegroundService : Service() {
         private fun buildNotification(
             context: Context,
             text: String,
-            title: String = "NinebotDash 正在投屏到九号仪表"
+            title: String = "TupoozDash 正在投屏"
         ): Notification {
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -204,7 +204,7 @@ class DashboardForegroundService : Service() {
                     stopSelf(startId)
                     return START_NOT_STICKY
                 }
-                val title = intent.getStringExtra(EXTRA_TITLE) ?: "NinebotDash 正在投屏到九号仪表"
+                val title = intent.getStringExtra(EXTRA_TITLE) ?: "TupoozDash 正在投屏"
                 val statusText = intent.getStringExtra(EXTRA_STATUS_TEXT) ?: "后台锁屏运行中，正在向仪表投屏"
                 val startToken = intent.getLongExtra(EXTRA_START_TOKEN, 0L)
                 startForegroundSafe(buildNotification(this, statusText, title))
