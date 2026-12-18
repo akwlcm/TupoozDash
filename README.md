@@ -1,3 +1,5 @@
+**下载：[TupoozDash v1.7.1-p2p](https://github.com/akwlcm/TupoozDash/releases/tag/v1.7.1-p2p)**
+
 <div align="center">
   <img src="assets/app-icon.png" alt="TupoozDash Icon" width="112" />
   <h1>TupoozDash · 突破者 M12 Pro 投屏增强版</h1>
